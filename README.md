@@ -19,6 +19,8 @@ REST API for wallets and money transfers, built with FastAPI, PostgreSQL and SQL
 
 API docs: http://127.0.0.1:8000/docs
 
+**Live demo:** https://apexwallet-svn7.onrender.com/docs
+
 Make an admin: `python make_admin.py admin@example.com`
 
 ## Testing
