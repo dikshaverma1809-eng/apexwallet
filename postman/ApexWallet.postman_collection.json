@@ -1,0 +1,239 @@
+{
+ "info": {
+  "name": "ApexWallet",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://127.0.0.1:8000"
+  }
+ ],
+ "item": [
+  {
+   "name": "1 Register user",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\":\"alice@example.com\",\"password\":\"password123\"}"
+    }
+   }
+  },
+  {
+   "name": "2 Register receiver",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\":\"bob@example.com\",\"password\":\"password123\"}"
+    }
+   }
+  },
+  {
+   "name": "3 Register admin (then run make_admin.py)",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\":\"admin@example.com\",\"password\":\"password123\"}"
+    }
+   }
+  },
+  {
+   "name": "4 Login user",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/login",
+    "header": [],
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "username",
+       "value": "alice@example.com"
+      },
+      {
+       "key": "password",
+       "value": "password123"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('user_token', pm.response.json().access_token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "5 Login admin",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/login",
+    "header": [],
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "username",
+       "value": "admin@example.com"
+      },
+      {
+       "key": "password",
+       "value": "password123"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('admin_token', pm.response.json().access_token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "6 Deposit (admin)",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/admin/deposit",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin_token}}"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"wallet_id\":1,\"amount\":\"500.00\",\"idempotency_key\":\"{{$guid}}\"}"
+    }
+   }
+  },
+  {
+   "name": "7 Transfer",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/transfers",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{user_token}}"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"receiver_wallet_id\":2,\"amount\":\"50.00\",\"idempotency_key\":\"{{$guid}}\"}"
+    }
+   }
+  },
+  {
+   "name": "8 My wallet",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/wallet",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{user_token}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "9 History",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/transactions",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{user_token}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "10 Deposit as user (expect 403)",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/admin/deposit",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{user_token}}"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"wallet_id\":1,\"amount\":\"5.00\",\"idempotency_key\":\"{{$guid}}\"}"
+    }
+   }
+  }
+ ]
+}
